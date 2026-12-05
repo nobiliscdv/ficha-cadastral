@@ -58,7 +58,7 @@
 </head>
 <body>
 <header class="faixa"><div class="faixa-dentro">
-  <div class="sobre">Ficha cadastral do aderente</div>
+  <div class="sobre">Ficha Cadastral de Adesão à SPE</div>
   <h1 id="titulo"></h1>
 </div></header>
 <main>
@@ -660,7 +660,11 @@ function atualizarSoma() {
   var s = somaPercentuais(aderentes.map(function (a) { return { percentual: a.cab.campos.percentual.entrada.value }; }));
   var no = document.getElementById('soma');
   var fecha = Math.abs(s - 100) <= 0.011;
-  no.className = fecha ? 'fecha' : 'falta';
+  /* Com um aderente só, o percentual é 100%: não se pergunta. */
+  var um = aderentes.length === 1;
+  aderentes.forEach(function (a) { a.cab.campos.percentual.caixa.classList.toggle('oculto', um); });
+  document.getElementById('dividir').classList.toggle('oculto', um);
+  no.className = (fecha ? 'fecha' : 'falta') + (um ? ' oculto' : '');
   no.textContent = 'Soma dos percentuais: ' + (Math.round(s * 100) / 100).toString().replace('.', ',') + '%' + (fecha ? '' : ' (precisa fechar 100%)');
 }
 
@@ -696,7 +700,7 @@ function coletar() {
     aderentes: aderentes.map(function (a, i) {
       var base = 'aderentes.' + i + '.';
       var cab = grupo(a.cab, base);
-      var item = { percentual: cab.percentual, tipo: cab.tipo === 'Pessoa física' ? 'PF' : cab.tipo === 'Pessoa jurídica' ? 'PJ' : '' };
+      var item = { percentual: aderentes.length === 1 ? '100' : cab.percentual, tipo: cab.tipo === 'Pessoa física' ? 'PF' : cab.tipo === 'Pessoa jurídica' ? 'PJ' : '' };
       var dono = 'aderente ' + (i + 1);
       if (item.tipo === 'PF') {
         item.pf = grupo(a.pf.dados, base + 'pf.');
@@ -808,7 +812,10 @@ function enviarAnexos(resposta, fila) {
     enviando = false;
     concluido = true;
     titulo.textContent = falhas.length ? 'Dados recebidos, mas há anexos que não foram' : 'Envio concluído';
-    texto.textContent = 'Protocolo: ' + resposta.protocolo + '. Guarde este número.';
+    texto.textContent = (falhas.length
+      ? 'As informações foram recebidas, mas os anexos abaixo não. Tente de novo pelo botão ou envie-os à administração.'
+      : 'Recebemos as informações. Não é preciso fazer mais nada: você já pode fechar esta página.') +
+      ' Protocolo (apenas para referência): ' + resposta.protocolo + '.';
     falhas.forEach(function (f) { ul.appendChild(el('li', '', f.item.arquivo.name + ': ' + f.msg)); });
     if (falhas.length) {
       tentar.classList.remove('oculto');
