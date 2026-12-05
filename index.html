@@ -51,6 +51,8 @@
   .janela { background: #fff; border-radius: 4px; border-top: 5px solid #1b3358; padding: 20px; max-width: 380px; width: 100%; }
   .botoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
   .botoes button.principal { width: auto; padding: 9px 16px; text-transform: none; letter-spacing: 0; }
+  .alerta { background: #b3261e; color: #fff; font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 14px 10px; border-radius: 3px; margin-bottom: 12px; }
+  #finalTexto { font-size: 16px; }
   #resumo { color: #b3261e; margin: 10px 0; font-size: 13px; }
   .linha-check { display: flex; align-items: flex-start; margin: 8px 0; }
   .linha-check label { font-weight: 400; font-size: 14px; color: #1d2a40; }
@@ -62,7 +64,7 @@
   <h1 id="titulo"></h1>
 </div></header>
 <main>
-  <div class="aviso">Preencha os dados de quem vai assinar o Termo de Adesão. Campos com <b style="color:#b3261e">*</b> são obrigatórios.</div>
+  <div class="aviso" id="intro">Preencha os dados de quem vai assinar o Termo de Adesão. Campos com <b style="color:#b3261e">*</b> são obrigatórios.</div>
 
   <div id="formulario">
     <section class="cartao">
@@ -93,6 +95,7 @@
 
   <section class="cartao oculto" id="final">
     <h2 id="finalTitulo"></h2>
+    <div id="finalAlerta" class="alerta oculto">Não feche esta página</div>
     <div id="finalTexto"></div>
     <ul id="finalFalhas"></ul>
     <button type="button" class="oculto" id="tentar">Tentar enviar os anexos que faltam</button>
@@ -789,6 +792,7 @@ function gravar(c) {
         return;
       }
       document.getElementById('formulario').classList.add('oculto');
+      document.getElementById('intro').classList.add('oculto');
       document.getElementById('final').classList.remove('oculto');
       window.scrollTo(0, 0);
       enviarAnexos(r, c.anexos);
@@ -803,6 +807,7 @@ function enviarAnexos(resposta, fila) {
   var titulo = document.getElementById('finalTitulo');
   var texto = document.getElementById('finalTexto');
   var ul = document.getElementById('finalFalhas');
+  var alerta = document.getElementById('finalAlerta');
   var tentar = document.getElementById('tentar');
   ul.textContent = '';
   tentar.classList.add('oculto');
@@ -811,11 +816,11 @@ function enviarAnexos(resposta, fila) {
   function terminar() {
     enviando = false;
     concluido = true;
+    alerta.classList.add('oculto');
     titulo.textContent = falhas.length ? 'Dados recebidos, mas há anexos que não foram' : 'Envio concluído';
-    texto.textContent = (falhas.length
+    texto.textContent = falhas.length
       ? 'As informações foram recebidas, mas os anexos abaixo não. Tente de novo pelo botão ou envie-os à administração.'
-      : 'Recebemos as informações. Não é preciso fazer mais nada: você já pode fechar esta página.') +
-      ' Protocolo (apenas para referência): ' + resposta.protocolo + '.';
+      : 'Recebemos as informações, você já pode fechar esta página. Obrigado!';
     falhas.forEach(function (f) { ul.appendChild(el('li', '', f.item.arquivo.name + ': ' + f.msg)); });
     if (falhas.length) {
       tentar.classList.remove('oculto');
@@ -827,7 +832,8 @@ function enviarAnexos(resposta, fila) {
     if (i >= fila.length) return terminar();
     var item = fila[i++];
     titulo.textContent = 'Enviando anexos (' + i + ' de ' + fila.length + ')...';
-    texto.textContent = 'Os dados já foram recebidos (protocolo ' + resposta.protocolo + '). Não feche esta página.';
+    alerta.classList.remove('oculto');
+    texto.textContent = 'Os dados já foram recebidos. Aguarde o envio dos anexos.';
     var leitor = new FileReader();
     leitor.onerror = function () { falhou(item, 'não foi possível ler o arquivo.'); };
     leitor.onload = function () {
