@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Dados do aderente</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f2f3f5; color: #1d2430; font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
+  h1 { font-size: 21px; margin: 8px 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #dde0e6; color: #3a4660; }
+  .cartao { background: #fff; border: 1px solid #dde0e6; border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .sub { background: #f8f9fb; border: 1px solid #dde0e6; border-radius: 8px; padding: 12px; margin: 12px 0; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .largo, .cheio { grid-column: 1 / -1; }
+  .grade h3 { grid-column: 1 / -1; margin-bottom: 0; }
+  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  label .ast { color: #b3261e; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #bcc2cd; border-radius: 6px; font: inherit; background: #fff; }
+  input[type=checkbox] { width: auto; margin-right: 8px; }
+  input[type=file] { padding: 6px; font-size: 13px; }
+  .dica { font-size: 12px; color: #5d6779; margin-top: 2px; }
+  .erro { color: #b3261e; font-size: 12px; margin-top: 2px; }
+  .invalido input, .invalido select, .invalido textarea { border-color: #b3261e; background: #fff6f5; }
+  .oculto { display: none !important; }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid #25406e; background: #fff; color: #25406e; cursor: pointer; }
+  button.principal { background: #25406e; color: #fff; width: 100%; padding: 13px; font-weight: 600; }
+  button.remover { border-color: #b3261e; color: #b3261e; padding: 4px 10px; font-size: 13px; }
+  button:disabled { opacity: .55; cursor: default; }
+  #soma { font-weight: 600; margin: 10px 0; }
+  #soma.falta { color: #b3261e; }
+  #soma.fecha { color: #1d6b35; }
+  .aviso { font-size: 13px; color: #3a4660; }
+  .fundo { position: fixed; inset: 0; background: rgba(20, 28, 45, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .janela { background: #fff; border-radius: 10px; padding: 20px; max-width: 380px; width: 100%; }
+  .botoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .botoes button.principal { width: auto; padding: 9px 16px; }
+  #resumo { color: #b3261e; margin: 10px 0; font-size: 13px; }
+  .linha-check { display: flex; align-items: flex-start; margin: 8px 0; }
+  .linha-check label { font-weight: 400; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titulo"></h1>
+  <div class="aviso">Preencha os dados de quem vai assinar o Termo de Adesão. Campos com <b style="color:#b3261e">*</b> são obrigatórios.</div>
+
+  <div id="formulario">
+    <section class="cartao">
+      <h2>Uso dos seus dados</h2>
+      <div class="aviso">Os dados e documentos enviados serão usados pela administração do empreendimento para elaborar o Termo de Adesão, a alteração do contrato social e o cadastro do cotista, com acesso restrito a quem cuida dessas tarefas.</div>
+      <div class="linha-check" data-solto="ciencia"><input type="checkbox" id="ciencia"><label for="ciencia">Estou ciente e tenho autorização das demais pessoas informadas aqui. <span class="ast">*</span></label></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Identificação do envio</h2>
+      <div class="grade" id="abertura"></div>
+    </section>
+
+    <div id="aderentes"></div>
+    <button type="button" id="novoAderente">+ Adicionar outro aderente</button>
+    <button type="button" id="dividir">Dividir em partes iguais</button>
+    <div id="soma" data-solto="soma"></div>
+
+    <section class="cartao">
+      <h2>Fechamento</h2>
+      <div data-solto="observacoes"><label for="observacoes">Observações</label><textarea id="observacoes" rows="3" maxlength="2000"></textarea></div>
+      <div class="linha-check" data-solto="veracidade"><input type="checkbox" id="veracidade"><label for="veracidade">Declaro que as informações são verdadeiras. <span class="ast">*</span></label></div>
+    </section>
+
+    <div id="resumo" data-solto="aderentes"></div>
+    <button type="button" class="principal" id="enviar">Enviar dados</button>
+  </div>
+
+  <section class="cartao oculto" id="final">
+    <h2 id="finalTitulo"></h2>
+    <div id="finalTexto"></div>
+    <ul id="finalFalhas"></ul>
+    <button type="button" class="oculto" id="tentar">Tentar enviar os anexos que faltam</button>
+  </section>
+</main>
+
+<div class="fundo oculto" id="semAnexo" role="dialog" aria-modal="true" aria-labelledby="semAnexoTitulo">
+  <div class="janela">
+    <h2 id="semAnexoTitulo">Enviar informações sem anexo(s)?</h2>
+    <div class="botoes">
+      <button type="button" id="semAnexoNao">Voltar e anexar</button>
+      <button type="button" class="principal" id="semAnexoSim">Enviar sem anexo(s)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+var API = "https://script.google.com/macros/s/AKfycbzXcUTc28Wroy9ZJEdp3908mhgLBTzbZ6-6hEqBvIMLnYAK6k9e73Vz_HtQn8vNOUmaAA/exec";
+/* O código da unidade vem depois do "#": o navegador não o envia ao servidor que hospeda esta página. */
+var CTX = { codigo: (location.hash.match(/k=([0-9a-f]{16})/) || [])[1] || '', empreendimento: '', unidade: '', maxMb: 10 };
+function chamarApi(corpo) {
+  return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) })
+    .then(function (r) { if (!r.ok) throw new Error('erro ' + r.status); return r.json(); });
+}
+/* Mesmo jeito de chamar que a página usa dentro do Apps Script. */
+var google = { script: {} };
+Object.defineProperty(google.script, 'run', { get: function () {
+  var ok = function () {}, falha = function () {};
+  function chamar(corpo) {
+    chamarApi(corpo).then(function (r) { ok(r); }, function () { falha({ message: 'sem resposta do servidor. Verifique a internet.' }); });
+  }
+  var c = {
+    withSuccessHandler: function (f) { ok = f; return c; },
+    withFailureHandler: function (f) { falha = f; return c; },
+    enviarCadastro: function (cod, dados) { chamar({ acao: 'cadastro', codigo: cod, dados: dados }); },
+    enviarAnexo: function (token, arquivo) { chamar({ acao: 'anexo', token: token, arquivo: arquivo }); }
+  };
+  return c;
+} });
+/**
+ * Campos, anexos e validação do formulário do aderente.
+ * Fonte única: o servidor usa direto e a página recebe uma cópia automática (ver scriptCliente_ em Code.gs).
+ * Para mudar um campo, mexer só aqui.
+ * As funções daqui não podem usar nenhum serviço do Google (rodam também no navegador).
+ */
+
+function esquema() {
+  var ESTADOS_CIVIS = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Separado(a) judicialmente', 'Viúvo(a)'];
+  var REGIMES = ['Comunhão parcial de bens', 'Comunhão universal de bens', 'Separação total de bens',
+    'Separação obrigatória de bens', 'Participação final nos aquestos'];
+  var DOCS = ['CNH', 'Carteira de identidade (RG)', 'RNM / RNE (estrangeiro)', 'Passaporte'];
+  var SIM_NAO = ['Sim', 'Não'];
+
+  function c(id, rotulo, tipo, extra) {
+    var campo = { id: id, rotulo: rotulo, tipo: tipo || 'texto', obrig: true };
+    for (var k in (extra || {})) campo[k] = extra[k];
+    return campo;
+  }
+
+  function endereco(titulo) {
+    return [
+      c('end_pais', 'País', 'texto', { padrao: 'Brasil', secao: titulo }),
+      c('end_cep', 'CEP (ou código postal)', 'cep'),
+      c('end_rua', 'Rua / avenida', 'texto', { largo: true }),
+      c('end_numero', 'Número'),
+      c('end_complemento', 'Complemento (apto, bloco, sala)', 'texto', { obrig: false }),
+      c('end_bairro', 'Bairro'),
+      c('end_cidade', 'Cidade'),
+      c('end_uf', 'Estado (UF)')
+    ];
+  }
+
+  /* Qualificação de uma pessoa física. papel: 'aderente', 'representante' ou 'procurador'. */
+  function pessoa(papel) {
+    var campos = [
+      c('nome', 'Nome completo', 'texto', { largo: true }),
+      c('cpf', 'CPF', 'cpf'),
+      c('nascimento', 'Data de nascimento', 'data'),
+      c('nacionalidade', 'Nacionalidade', 'texto', { dica: 'Ex.: brasileira' }),
+      c('naturalizado_de', 'Se naturalizado, país de origem', 'texto', { obrig: false }),
+      c('profissao', 'Profissão'),
+      c('estado_civil', 'Estado civil', 'lista', { opcoes: ESTADOS_CIVIS }),
+      c('uniao_estavel', 'Vive em união estável?', 'lista', { opcoes: SIM_NAO, se: 'naoCasado', obrig: false }),
+      c('regime', 'Regime de bens', 'lista', { opcoes: REGIMES, se: 'casadoOuUniao' })
+    ];
+    if (papel === 'aderente') {
+      campos.push(
+        c('conjuge_aderente', 'O cônjuge / companheiro(a) também entra como aderente?', 'lista', {
+          opcoes: SIM_NAO, se: 'casadoOuUniao',
+          dica: 'Se sim, informe o nome e o CPF abaixo e adicione essa pessoa como outro aderente, com os dados e o percentual dele(a).'
+        }),
+        c('conjuge_nome', 'Nome do cônjuge / companheiro(a)', 'texto', { largo: true, se: 'casadoOuUniao', obrig: false, obrigSe: 'conjugeAderente' }),
+        c('conjuge_cpf', 'CPF do cônjuge / companheiro(a)', 'cpf', { se: 'casadoOuUniao', obrig: false, obrigSe: 'conjugeAderente' })
+      );
+    }
+    if (papel === 'representante') campos.push(c('cargo', 'Cargo na empresa', 'texto', { dica: 'Ex.: sócio administrador' }));
+    campos.push(
+      c('doc_tipo', 'Documento de identificação', 'lista', { opcoes: DOCS, secao: 'Documento' }),
+      c('doc_numero', 'Número do documento'),
+      c('doc_orgao', 'Órgão expedidor', 'texto', { dica: 'Ex.: DETRAN, SSP, Polícia Científica' }),
+      c('doc_uf', 'UF ou país emissor')
+    );
+    campos = campos.concat(endereco('Endereço residencial'));
+    campos.push(
+      c('celular', 'Celular com DDD', 'telefone', { secao: 'Contato' }),
+      c('email', 'E-mail', 'email')
+    );
+    if (papel === 'aderente') campos.push(c('exterior', 'Tem domicílio fiscal no exterior?', 'lista', { opcoes: SIM_NAO }));
+    if (papel !== 'procurador') {
+      campos.push(c('procurador', 'Vai assinar por procurador?', 'lista', { opcoes: SIM_NAO }));
+    }
+    return campos;
+  }
+
+  var empresa = [
+    c('razao_social', 'Razão social', 'texto', { largo: true }),
+    c('cnpj', 'CNPJ', 'cnpj'),
+    c('nire', 'NIRE'),
+    c('junta', 'Junta Comercial (estado)', 'texto', { dica: 'Ex.: JUCESC' }),
+    c('data_registro', 'Data do registro ou da última alteração contratual', 'data'),
+    c('num_alteracao', 'Número da última alteração contratual', 'texto', { obrig: false })
+  ].concat(endereco('Endereço da sede'), [
+    c('telefone', 'Telefone com DDD', 'telefone', { secao: 'Contato da empresa' }),
+    c('email', 'E-mail', 'email')
+  ]);
+
+  return {
+    abertura: [
+      c('intermediador', 'Imobiliária', 'texto', { obrig: false }),
+      c('corretor', 'Corretor(a) / Intermediador(a)', 'texto', { obrig: false }),
+      c('resp_nome', 'Seu nome (quem está preenchendo)', 'texto', { largo: true }),
+      c('resp_email', 'Seu e-mail', 'email'),
+      c('resp_celular', 'Seu celular com DDD', 'telefone')
+    ],
+    aderente: pessoa('aderente'),
+    representante: pessoa('representante'),
+    procurador: pessoa('procurador'),
+    empresa: empresa,
+    assinatura: c('assinatura', 'Os representantes assinam', 'lista', { opcoes: ['Cada um sozinho', 'Em conjunto'] }),
+    /* Todos os anexos são opcionais. */
+    anexos: {
+      pf: [
+        { id: 'identidade', rotulo: 'Documento de identidade com CPF (CNH, RG, RNM ou passaporte)' },
+        { id: 'residencia', rotulo: 'Comprovante de residência (recente)' },
+        { id: 'casamento', rotulo: 'Certidão de casamento atualizada ou escritura de união estável' },
+        { id: 'pacto', rotulo: 'Pacto antenupcial, se houver', se: 'casadoOuUniao' }
+      ],
+      pj: [
+        { id: 'contrato', rotulo: 'Contrato social consolidado ou última alteração registrada' },
+        { id: 'cartao_cnpj', rotulo: 'Cartão CNPJ' },
+        { id: 'certidao_junta', rotulo: 'Certidão simplificada da Junta Comercial, se houver' }
+      ],
+      representante: [
+        { id: 'identidade', rotulo: 'Identidade com CPF do representante' },
+        { id: 'residencia', rotulo: 'Comprovante de residência do representante' },
+        { id: 'casamento', rotulo: 'Certidão de casamento do representante ou escritura de união estável' }
+      ],
+      procuracao: [
+        { id: 'procuracao', rotulo: 'Procuração' },
+        { id: 'identidade_procurador', rotulo: 'Identidade com CPF do procurador' }
+      ]
+    }
+  };
+}
+
+function condicao(nome, v) {
+  if (!nome) return true;
+  var casado = v.estado_civil === 'Casado(a)';
+  var par = casado || (!!v.estado_civil && v.uniao_estavel === 'Sim');
+  if (nome === 'naoCasado') return !!v.estado_civil && !casado;
+  if (nome === 'casadoOuUniao') return par;
+  if (nome === 'conjugeAderente') return par && v.conjuge_aderente === 'Sim';
+  return true;
+}
+
+function obrigatorio(campo, v) {
+  return !!(campo.obrig || (campo.obrigSe && condicao(campo.obrigSe, v)));
+}
+
+function soDigitos(s) { return String(s || '').replace(/\D/g, ''); }
+
+function cpfValido(s) {
+  var d = soDigitos(s);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  for (var t = 9; t <= 10; t++) {
+    var soma = 0;
+    for (var i = 0; i < t; i++) soma += Number(d.charAt(i)) * (t + 1 - i);
+    if ((soma * 10) % 11 % 10 !== Number(d.charAt(t))) return false;
+  }
+  return true;
+}
+
+/* Aceita o CNPJ numérico e o alfanumérico (12 posições com letras ou números + 2 dígitos). */
+function cnpjValido(s) {
+  var d = String(s || '').toUpperCase().replace(/[.\-\/\s]/g, '');
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(d) || /^(\d)\1{13}$/.test(d)) return false;
+  for (var t = 12; t <= 13; t++) {
+    var soma = 0, peso = t - 7;
+    for (var i = 0; i < t; i++) {
+      soma += (d.charCodeAt(i) - 48) * peso;
+      peso = peso === 2 ? 9 : peso - 1;
+    }
+    var dv = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+    if (dv !== Number(d.charAt(t))) return false;
+  }
+  return true;
+}
+
+/* "50", "33,33", "33.3333" ou fração "1/3". Devolve NaN se não entender. */
+function lerPercentual(s) {
+  var t = String(s || '').replace(/%/g, '').replace(/\s/g, '');
+  var f = t.match(/^(\d+)\/(\d+)$/);
+  if (f) return Number(f[2]) ? 100 * Number(f[1]) / Number(f[2]) : NaN;
+  if (!/^\d+([.,]\d+)?$/.test(t)) return NaN;
+  return Number(t.replace(',', '.'));
+}
+
+function somaPercentuais(aderentes) {
+  var soma = 0;
+  (aderentes || []).forEach(function (a) {
+    var p = lerPercentual(a && a.percentual);
+    if (!isNaN(p)) soma += p;
+  });
+  return soma;
+}
+
+function validarCampo(campo, v) {
+  var valor = String(v[campo.id] === undefined || v[campo.id] === null ? '' : v[campo.id]).trim();
+  if (!condicao(campo.se, v)) return '';
+  if (!valor) return obrigatorio(campo, v) ? 'Preencha este campo.' : '';
+  if (valor.length > (campo.tipo === 'paragrafo' ? 2000 : 200)) return 'Texto longo demais.';
+  if (campo.tipo === 'cpf' && !cpfValido(valor)) return 'CPF inválido. Confira os números.';
+  if (campo.tipo === 'cnpj' && !cnpjValido(valor)) return 'CNPJ inválido. Confira os números.';
+  if (campo.tipo === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) return 'E-mail inválido.';
+  if (campo.tipo === 'telefone' && soDigitos(valor).length < 10) return 'Informe o número com DDD.';
+  if (campo.tipo === 'cep' && /^brasil$/i.test(String(v.end_pais || '').trim()) && soDigitos(valor).length !== 8) {
+    return 'CEP deve ter 8 números.';
+  }
+  if (campo.tipo === 'data') {
+    var m = valor.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    var d = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+    if (!d || d.getUTCDate() !== +m[3] || +m[1] < 1900 || d.getTime() > new Date().getTime()) return 'Data inválida.';
+  }
+  if (campo.tipo === 'lista' && campo.opcoes.indexOf(valor) < 0) return 'Escolha uma das opções.';
+  return '';
+}
+
+/* Devolve a lista de erros: [{caminho, msg}]. Lista vazia = pode enviar. */
+function validarCadastro(dados) {
+  var E = esquema();
+  var erros = [];
+  function erro(caminho, msg) { erros.push({ caminho: caminho, msg: msg }); }
+  function grupo(campos, v, base) {
+    campos.forEach(function (campo) {
+      var m = validarCampo(campo, v);
+      if (m) erro(base + campo.id, m);
+    });
+  }
+  function procurador(p, base) {
+    if (p.procurador !== 'Sim') return;
+    grupo(E.procurador, p.dados_procurador || {}, base + 'dados_procurador.');
+  }
+
+  dados = dados || {};
+  grupo(E.abertura, dados.abertura || {}, 'abertura.');
+  var lista = dados.aderentes || [];
+  if (!lista.length) erro('aderentes', 'Inclua ao menos um aderente.');
+  if (lista.length > 20) erro('aderentes', 'Máximo de 20 aderentes por envio.');
+
+  var documentos = {};
+  lista.forEach(function (a, i) {
+    var base = 'aderentes.' + i + '.';
+    var p = lerPercentual(a.percentual);
+    if (!(p > 0 && p <= 100)) erro(base + 'percentual', 'Informe o percentual (ex.: 50, 33,33 ou 1/3).');
+
+    var doc = '';
+    if (a.tipo === 'PF') {
+      var pf = a.pf || {};
+      grupo(E.aderente, pf, base + 'pf.');
+      procurador(pf, base + 'pf.');
+      doc = soDigitos(pf.cpf);
+      if (condicao('casadoOuUniao', pf) && pf.conjuge_aderente === 'Sim') {
+        var conj = soDigitos(pf.conjuge_cpf);
+        var achou = lista.some(function (o, j) { return j !== i && o.tipo === 'PF' && soDigitos((o.pf || {}).cpf) === conj; });
+        if (!achou) erro(base + 'pf.conjuge_aderente', 'Adicione o cônjuge como outro aderente, com o mesmo CPF informado aqui.');
+      }
+      if (doc && soDigitos(pf.conjuge_cpf) === doc && condicao('casadoOuUniao', pf)) {
+        erro(base + 'pf.conjuge_cpf', 'O CPF do cônjuge é igual ao do aderente.');
+      }
+    } else if (a.tipo === 'PJ') {
+      var pj = a.pj || {};
+      grupo(E.empresa, pj, base + 'pj.');
+      doc = String(pj.cnpj || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      var reps = pj.representantes || [];
+      if (!reps.length) erro(base + 'pj.representantes', 'Inclua ao menos um representante da empresa.');
+      if (reps.length > 10) erro(base + 'pj.representantes', 'Máximo de 10 representantes.');
+      reps.forEach(function (r, j) {
+        var br = base + 'pj.representantes.' + j + '.';
+        grupo(E.representante, r, br);
+        procurador(r, br);
+      });
+      if (reps.length > 1) grupo([E.assinatura], pj, base + 'pj.');
+    } else {
+      erro(base + 'tipo', 'Escolha pessoa física ou jurídica.');
+    }
+    if (doc) {
+      if (documentos[doc]) erro(base + (a.tipo === 'PJ' ? 'pj.cnpj' : 'pf.cpf'), 'Este documento já aparece em outro aderente.');
+      documentos[doc] = true;
+    }
+  });
+
+  var soma = somaPercentuais(lista);
+  if (lista.length && Math.abs(soma - 100) > 0.011) {
+    erro('soma', 'Os percentuais somam ' + soma.toFixed(2).replace('.', ',') + '%. Precisam somar 100%.');
+  }
+  if (!dados.ciencia) erro('ciencia', 'É preciso marcar a ciência sobre o uso dos dados.');
+  if (!dados.veracidade) erro('veracidade', 'É preciso declarar que as informações são verdadeiras.');
+  var obs = String(dados.observacoes || '');
+  if (obs.length > 2000) erro('observacoes', 'Máximo de 2.000 caracteres.');
+  return erros;
+}
+
+
+</script>
+
+<script>
+var E = esquema();
+var contador = 0;
+var enviando = false;
+var concluido = false;
+
+function el(tag, classe, texto) {
+  var n = document.createElement(tag);
+  if (classe) n.className = classe;
+  if (texto !== undefined) n.textContent = texto;
+  return n;
+}
+
+function mascarar(tipo, v) {
+  var d = v.replace(/\D/g, '');
+  if (tipo === 'cpf' && d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  if (tipo === 'cnpj') {
+    var a = v.toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (a.length === 14) return a.replace(/(.{2})(.{3})(.{3})(.{4})(.{2})/, '$1.$2.$3/$4-$5');
+  }
+  return v;
+}
+
+/* Monta um campo e o registra no grupo. */
+function criarCampo(campo, grupo, destino) {
+  if (campo.secao) destino.appendChild(el('h3', '', campo.secao));
+  var caixa = el('div', campo.largo ? 'largo' : '');
+  var id = 'c' + (++contador);
+  var rot = el('label', '', campo.rotulo + ' ');
+  rot.htmlFor = id;
+  var ast = el('span', 'ast', '*');
+  rot.appendChild(ast);
+  caixa.appendChild(rot);
+  var ent;
+  if (campo.tipo === 'lista') {
+    ent = el('select');
+    ent.appendChild(new Option('Selecione...', ''));
+    campo.opcoes.forEach(function (o) { ent.appendChild(new Option(o, o)); });
+  } else {
+    ent = el('input');
+    ent.type = { data: 'date', email: 'email', telefone: 'tel' }[campo.tipo] || 'text';
+    if (campo.tipo === 'cpf') ent.inputMode = 'numeric';
+    ent.maxLength = 200;
+    if (campo.padrao) ent.value = campo.padrao;
+  }
+  ent.id = id;
+  caixa.appendChild(ent);
+  if (campo.dica) caixa.appendChild(el('div', 'dica', campo.dica));
+  ent.addEventListener('change', function () {
+    ent.value = mascarar(campo.tipo, ent.value);
+    limparErro(caixa);
+    grupo.atualizar();
+  });
+  destino.appendChild(caixa);
+  ast.classList.toggle('oculto', !campo.obrig);
+  grupo.campos[campo.id] = { campo: campo, entrada: ent, caixa: caixa, ast: ast };
+}
+
+/* Conjunto de campos que dependem uns dos outros (uma pessoa ou uma empresa). */
+function criarGrupo(lista, destino) {
+  var g = { campos: {}, ouvintes: [] };
+  g.valores = function () {
+    var v = {};
+    Object.keys(g.campos).forEach(function (k) { v[k] = g.campos[k].entrada.value.trim(); });
+    return v;
+  };
+  g.atualizar = function () {
+    var v = g.valores();
+    Object.keys(g.campos).forEach(function (k) {
+      g.campos[k].caixa.classList.toggle('oculto', !condicao(g.campos[k].campo.se, v));
+      g.campos[k].ast.classList.toggle('oculto', !obrigatorio(g.campos[k].campo, v));
+    });
+    g.ouvintes.forEach(function (f) { f(v); });
+  };
+  lista.forEach(function (c) { criarCampo(c, g, destino); });
+  g.atualizar();
+  return g;
+}
+
+function criarAnexo(definicao, destino, contexto) {
+  var caixa = el('div', 'cheio');
+  var id = 'c' + (++contador);
+  var rot = el('label', '', definicao.rotulo);
+  rot.htmlFor = id;
+  var ent = el('input');
+  ent.type = 'file';
+  ent.id = id;
+  ent.multiple = true;
+  ent.accept = '.pdf,.jpg,.jpeg,.png,.heic';
+  var msg = el('div', 'erro');
+  ent.addEventListener('change', function () {
+    var grandes = Array.prototype.filter.call(ent.files, function (f) { return f.size > CTX.maxMb * 1048576; });
+    msg.textContent = grandes.length ? 'Arquivo acima de ' + CTX.maxMb + ' MB: ' + grandes[0].name : '';
+    if (grandes.length) ent.value = '';
+  });
+  caixa.appendChild(rot); caixa.appendChild(ent); caixa.appendChild(msg);
+  destino.appendChild(caixa);
+  return { definicao: definicao, entrada: ent, caixa: caixa, contexto: contexto };
+}
+
+function areaAnexos(pai, titulo, definicoes) {
+  var bloco = el('div');
+  bloco.appendChild(el('h3', '', titulo));
+  var grade = el('div', 'grade');
+  bloco.appendChild(grade);
+  pai.appendChild(bloco);
+  var itens = definicoes.map(function (d) { return criarAnexo(d, grade, titulo); });
+  return { bloco: bloco, itens: itens };
+}
+
+/* Procurador: aparece quando a pessoa responde "Sim". */
+function ligarProcurador(grupo, pai) {
+  var bloco = el('div', 'sub');
+  bloco.appendChild(el('h2', '', 'Dados do procurador'));
+  var grade = el('div', 'grade');
+  bloco.appendChild(grade);
+  var dados = criarGrupo(E.procurador, grade);
+  var anexos = areaAnexos(bloco, 'Anexos do procurador', E.anexos.procuracao);
+  pai.appendChild(bloco);
+  grupo.ouvintes.push(function (v) { bloco.classList.toggle('oculto', v.procurador !== 'Sim'); });
+  grupo.atualizar();
+  return { dados: dados, anexos: anexos.itens, bloco: bloco };
+}
+
+function criarRepresentante(empresa) {
+  var no = el('div', 'sub');
+  var topo = el('div', 'topo');
+  var titulo = el('h2');
+  var remover = el('button', 'remover', 'Remover');
+  remover.type = 'button';
+  topo.appendChild(titulo); topo.appendChild(remover);
+  no.appendChild(topo);
+  var grade = el('div', 'grade');
+  no.appendChild(grade);
+  var rep = { no: no, titulo: titulo, remover: remover };
+  rep.dados = criarGrupo(E.representante, grade);
+  rep.anexos = areaAnexos(no, 'Anexos do representante', E.anexos.representante).itens;
+  rep.proc = ligarProcurador(rep.dados, no);
+  remover.addEventListener('click', function () {
+    empresa.reps.splice(empresa.reps.indexOf(rep), 1);
+    no.remove();
+    empresa.numerar();
+  });
+  empresa.lista.appendChild(no);
+  empresa.reps.push(rep);
+  empresa.numerar();
+}
+
+var aderentes = [];
+
+function criarAderente() {
+  if (aderentes.length >= 20) return;
+  var no = el('section', 'cartao');
+  var topo = el('div', 'topo');
+  var titulo = el('h2');
+  var remover = el('button', 'remover', 'Remover aderente');
+  remover.type = 'button';
+  topo.appendChild(titulo); topo.appendChild(remover);
+  no.appendChild(topo);
+  var ad = { no: no, titulo: titulo, remover: remover };
+
+  var pf = el('div'), pj = el('div');
+  var cab = el('div', 'grade');
+  no.appendChild(cab);
+  var gc = criarGrupo([], cab);
+  gc.ouvintes.push(function () { trocarTipo(); atualizarSoma(); });
+  criarCampo({ id: 'tipo', rotulo: 'Tipo de aderente', tipo: 'lista', obrig: true, opcoes: ['Pessoa física', 'Pessoa jurídica'] }, gc, cab);
+  criarCampo({ id: 'percentual', rotulo: 'Percentual da unidade (%)', tipo: 'texto', obrig: true, dica: 'Ex.: 100, 50, 33,33 ou 1/3' }, gc, cab);
+  ad.cab = gc;
+  gc.campos.percentual.entrada.addEventListener('input', atualizarSoma);
+
+  /* Pessoa física */
+  var gpf = el('div', 'grade');
+  pf.appendChild(gpf);
+  ad.pf = { dados: criarGrupo(E.aderente, gpf) };
+  var anx = areaAnexos(pf, 'Anexos', E.anexos.pf);
+  ad.pf.anexos = anx.itens;
+  ad.pf.dados.ouvintes.push(function (v) {
+    anx.itens.forEach(function (i) { i.caixa.classList.toggle('oculto', !condicao(i.definicao.se, v)); });
+  });
+  ad.pf.proc = ligarProcurador(ad.pf.dados, pf);
+  no.appendChild(pf);
+
+  /* Pessoa jurídica */
+  var gpj = el('div', 'grade');
+  pj.appendChild(gpj);
+  var emp = { reps: [] };
+  emp.dados = criarGrupo(E.empresa, gpj);
+  emp.anexos = areaAnexos(pj, 'Anexos da empresa', E.anexos.pj).itens;
+  pj.appendChild(el('h3', '', 'Representantes da empresa'));
+  emp.lista = el('div');
+  pj.appendChild(emp.lista);
+  var mais = el('button', '', '+ Adicionar representante');
+  mais.type = 'button';
+  pj.appendChild(mais);
+  var gass = el('div', 'grade');
+  pj.appendChild(gass);
+  emp.ass = criarGrupo([E.assinatura], gass);
+  emp.numerar = function () {
+    emp.reps.forEach(function (r, i) {
+      r.titulo.textContent = 'Representante ' + (i + 1);
+      r.remover.classList.toggle('oculto', emp.reps.length === 1);
+    });
+    gass.classList.toggle('oculto', emp.reps.length < 2);
+  };
+  mais.addEventListener('click', function () { if (emp.reps.length < 10) criarRepresentante(emp); });
+  criarRepresentante(emp);
+  ad.pj = emp;
+  no.appendChild(pj);
+
+  function trocarTipo() {
+    var t = gc.campos.tipo.entrada.value;
+    pf.classList.toggle('oculto', t !== 'Pessoa física');
+    pj.classList.toggle('oculto', t !== 'Pessoa jurídica');
+  }
+  trocarTipo();
+
+  remover.addEventListener('click', function () {
+    if (!window.confirm || window.confirm('Remover este aderente e o que foi preenchido nele?')) {
+      aderentes.splice(aderentes.indexOf(ad), 1);
+      no.remove();
+      numerarAderentes();
+    }
+  });
+  document.getElementById('aderentes').appendChild(no);
+  aderentes.push(ad);
+  numerarAderentes();
+}
+
+function numerarAderentes() {
+  aderentes.forEach(function (a, i) {
+    a.titulo.textContent = 'Aderente ' + (i + 1);
+    a.remover.classList.toggle('oculto', aderentes.length === 1);
+  });
+  atualizarSoma();
+}
+
+function atualizarSoma() {
+  var s = somaPercentuais(aderentes.map(function (a) { return { percentual: a.cab.campos.percentual.entrada.value }; }));
+  var no = document.getElementById('soma');
+  var fecha = Math.abs(s - 100) <= 0.011;
+  no.className = fecha ? 'fecha' : 'falta';
+  no.textContent = 'Soma dos percentuais: ' + (Math.round(s * 100) / 100).toString().replace('.', ',') + '%' + (fecha ? '' : ' (precisa fechar 100%)');
+}
+
+/* ---------- coleta, validação e envio ---------- */
+
+var abertura = criarGrupo(E.abertura, document.getElementById('abertura'));
+
+/* Lê a tela. Devolve os dados, a posição de cada campo (para mostrar erros) e os anexos escolhidos. */
+function coletar() {
+  var onde = {}, anexos = [];
+  function grupo(g, base) {
+    Object.keys(g.campos).forEach(function (k) { onde[base + k] = g.campos[k].caixa; });
+    return g.valores();
+  }
+  function juntar(itens, dono, valores) {
+    itens.forEach(function (i) {
+      if (valores && !condicao(i.definicao.se, valores)) return;
+      Array.prototype.forEach.call(i.entrada.files, function (f) {
+        anexos.push({ arquivo: f, rotulo: dono + ' - ' + i.definicao.id.replace(/_/g, ' ') });
+      });
+    });
+  }
+  function procurador(p, valores, base, dono) {
+    if (valores.procurador !== 'Sim') return;
+    valores.dados_procurador = grupo(p.dados, base + 'dados_procurador.');
+    juntar(p.anexos, dono);
+  }
+  var dados = {
+    abertura: grupo(abertura, 'abertura.'),
+    ciencia: document.getElementById('ciencia').checked,
+    veracidade: document.getElementById('veracidade').checked,
+    observacoes: document.getElementById('observacoes').value.trim(),
+    aderentes: aderentes.map(function (a, i) {
+      var base = 'aderentes.' + i + '.';
+      var cab = grupo(a.cab, base);
+      var item = { percentual: cab.percentual, tipo: cab.tipo === 'Pessoa física' ? 'PF' : cab.tipo === 'Pessoa jurídica' ? 'PJ' : '' };
+      var dono = 'aderente ' + (i + 1);
+      if (item.tipo === 'PF') {
+        item.pf = grupo(a.pf.dados, base + 'pf.');
+        juntar(a.pf.anexos, dono, item.pf);
+        procurador(a.pf.proc, item.pf, base + 'pf.', dono);
+      }
+      if (item.tipo === 'PJ') {
+        item.pj = grupo(a.pj.dados, base + 'pj.');
+        juntar(a.pj.anexos, dono);
+        item.pj.representantes = a.pj.reps.map(function (r, j) {
+          var br = base + 'pj.representantes.' + j + '.';
+          var v = grupo(r.dados, br);
+          var d = dono + ' representante ' + (j + 1);
+          juntar(r.anexos, d);
+          procurador(r.proc, v, br, d);
+          return v;
+        });
+        item.pj.assinatura = grupo(a.pj.ass, base + 'pj.').assinatura;
+      }
+      return item;
+    })
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-solto]'), function (n) { onde[n.getAttribute('data-solto')] = n; });
+  return { dados: dados, onde: onde, anexos: anexos };
+}
+
+function limparErro(caixa) {
+  caixa.classList.remove('invalido');
+  Array.prototype.forEach.call(caixa.querySelectorAll(':scope > .erro.val'), function (n) { n.remove(); });
+}
+
+function mostrarErros(erros, onde) {
+  Array.prototype.forEach.call(document.querySelectorAll('.invalido'), limparErro);
+  Array.prototype.forEach.call(document.querySelectorAll('.erro.val'), function (n) { n.remove(); });
+  var primeiro = null, gerais = [];
+  erros.forEach(function (e) {
+    var caixa = onde[e.caminho];
+    if (!caixa || e.caminho === 'soma' || e.caminho === 'aderentes') { gerais.push(e.msg); }
+    else {
+      caixa.classList.add('invalido');
+      var msg = el('div', 'erro val', e.msg);
+      if (caixa.classList.contains('linha-check')) caixa.after(msg); else caixa.appendChild(msg);
+      if (!primeiro) primeiro = caixa;
+    }
+  });
+  var resumo = document.getElementById('resumo');
+  resumo.textContent = erros.length ? erros.length + ' item(ns) a corrigir. ' + gerais.join(' ') : '';
+  if (erros.length) (primeiro || resumo).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function falhaGeral(texto) {
+  enviando = false;
+  var b = document.getElementById('enviar');
+  b.disabled = false;
+  b.textContent = 'Enviar dados';
+  document.getElementById('resumo').textContent = texto;
+}
+
+function enviar() {
+  var c = coletar();
+  var erros = validarCadastro(c.dados);
+  mostrarErros(erros, c.onde);
+  if (erros.length) return;
+  if (!c.anexos.length) return perguntarSemAnexo(function () { gravar(c); });
+  gravar(c);
+}
+
+function perguntarSemAnexo(confirmar) {
+  var fundo = document.getElementById('semAnexo');
+  fundo.classList.remove('oculto');
+  document.getElementById('semAnexoNao').onclick = function () { fundo.classList.add('oculto'); };
+  document.getElementById('semAnexoSim').onclick = function () { fundo.classList.add('oculto'); confirmar(); };
+  document.getElementById('semAnexoNao').focus();
+}
+
+function gravar(c) {
+  enviando = true;
+  var b = document.getElementById('enviar');
+  b.disabled = true;
+  b.textContent = 'Enviando...';
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (!r || !r.ok) {
+        if (r && r.erros) mostrarErros(r.erros, c.onde);
+        falhaGeral((r && r.mensagem) || 'Não foi possível enviar.');
+        return;
+      }
+      document.getElementById('formulario').classList.add('oculto');
+      document.getElementById('final').classList.remove('oculto');
+      window.scrollTo(0, 0);
+      enviarAnexos(r, c.anexos);
+    })
+    .withFailureHandler(function (e) { falhaGeral('Falha no envio: ' + e.message + ' Tente novamente.'); })
+    .enviarCadastro(CTX.codigo, c.dados);
+}
+
+/* Um arquivo por vez, depois que os dados já foram gravados. */
+function enviarAnexos(resposta, fila) {
+  var falhas = [], i = 0;
+  var titulo = document.getElementById('finalTitulo');
+  var texto = document.getElementById('finalTexto');
+  var ul = document.getElementById('finalFalhas');
+  var tentar = document.getElementById('tentar');
+  ul.textContent = '';
+  tentar.classList.add('oculto');
+  enviando = true;
+
+  function terminar() {
+    enviando = false;
+    concluido = true;
+    titulo.textContent = falhas.length ? 'Dados recebidos, mas há anexos que não foram' : 'Envio concluído';
+    texto.textContent = 'Protocolo: ' + resposta.protocolo + '. Guarde este número.';
+    falhas.forEach(function (f) { ul.appendChild(el('li', '', f.item.arquivo.name + ': ' + f.msg)); });
+    if (falhas.length) {
+      tentar.classList.remove('oculto');
+      tentar.onclick = function () { enviarAnexos(resposta, falhas.map(function (f) { return f.item; })); };
+    }
+  }
+  function falhou(item, msg) { falhas.push({ item: item, msg: msg }); proximo(); }
+  function proximo() {
+    if (i >= fila.length) return terminar();
+    var item = fila[i++];
+    titulo.textContent = 'Enviando anexos (' + i + ' de ' + fila.length + ')...';
+    texto.textContent = 'Os dados já foram recebidos (protocolo ' + resposta.protocolo + '). Não feche esta página.';
+    var leitor = new FileReader();
+    leitor.onerror = function () { falhou(item, 'não foi possível ler o arquivo.'); };
+    leitor.onload = function () {
+      google.script.run
+        .withSuccessHandler(function (r) { if (r && r.ok) proximo(); else falhou(item, (r && r.mensagem) || 'recusado.'); })
+        .withFailureHandler(function (e) { falhou(item, e.message); })
+        .enviarAnexo(resposta.token, { rotulo: item.rotulo, nome: item.arquivo.name, base64: String(leitor.result).split(',')[1] || '' });
+    };
+    leitor.readAsDataURL(item.arquivo);
+  }
+  proximo();
+}
+
+document.getElementById('titulo').textContent = CTX.empreendimento + ' - Dados do aderente - Unidade ' + CTX.unidade;
+document.getElementById('novoAderente').addEventListener('click', criarAderente);
+document.getElementById('dividir').addEventListener('click', function () {
+  var n = aderentes.length;
+  aderentes.forEach(function (a) {
+    a.cab.campos.percentual.entrada.value = 100 % n === 0 ? String(100 / n) : '1/' + n;
+  });
+  atualizarSoma();
+});
+document.getElementById('enviar').addEventListener('click', enviar);
+window.addEventListener('beforeunload', function (e) {
+  if (enviando || (!concluido && abertura.valores().resp_nome)) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+criarAderente();
+</script>
+
+<script>
+(function () {
+  var f = document.getElementById('formulario'), t = document.getElementById('titulo');
+  f.classList.add('oculto');
+  t.textContent = 'Carregando...';
+  if (!CTX.codigo) { t.textContent = 'Link inválido ou incompleto. Peça o link da sua unidade à administração.'; return; }
+  chamarApi({ acao: 'contexto', codigo: CTX.codigo }).then(function (r) {
+    if (!r || !r.ok) { t.textContent = 'Link inválido ou incompleto. Peça o link da sua unidade à administração.'; return; }
+    CTX.unidade = r.unidade; CTX.empreendimento = r.empreendimento; CTX.maxMb = r.maxMb;
+    t.textContent = r.empreendimento + ' - Dados do aderente - Unidade ' + r.unidade;
+    document.title = r.empreendimento + ' - Dados do aderente';
+    f.classList.remove('oculto');
+  }, function () { t.textContent = 'Não foi possível carregar o formulário. Verifique a internet e recarregue a página.'; });
+})();
+</script>
+</body>
+</html>
