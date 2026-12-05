@@ -8,48 +8,60 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Dados do aderente</title>
 <style>
+  /* Visual baseado na Tabela de Adesão: faixa azul-marinho, título serifado, rótulos em caixa alta espaçada. */
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f2f3f5; color: #1d2430; font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
-  h1 { font-size: 21px; margin: 8px 0 4px; }
-  h2 { font-size: 17px; margin: 0 0 10px; }
-  h3 { font-size: 14px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #dde0e6; color: #3a4660; }
-  .cartao { background: #fff; border: 1px solid #dde0e6; border-radius: 10px; padding: 16px; margin: 14px 0; }
-  .sub { background: #f8f9fb; border: 1px solid #dde0e6; border-radius: 8px; padding: 12px; margin: 12px 0; }
+  body { margin: 0; background: #f3f6fb; color: #1d2a40; font: 15px/1.45 Inter, "Segoe UI", -apple-system, Roboto, Arial, sans-serif; }
+  .faixa { background: #1b3358; color: #fff; padding: 22px 14px 24px; }
+  .faixa-dentro { max-width: 760px; margin: 0 auto; }
+  .sobre { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #b9c7de; margin-bottom: 4px; }
+  h1 { font: 400 27px/1.2 "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 14px 60px; }
+  h2 { font-size: 17px; margin: 0 0 10px; color: #1b3358; }
+  h3 { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 20px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #1b3358; color: #1b3358; }
+  .cartao { background: #fff; border: 1px solid #dfe6f0; border-radius: 4px; padding: 16px; margin: 14px 0; overflow: hidden; }
+  .sub { background: #f3f6fb; border: 1px solid #dfe6f0; border-radius: 4px; padding: 12px; margin: 12px 0; overflow: hidden; }
+  .cartao > h2, .cartao > .topo { background: #1b3358; margin: -16px -16px 14px; padding: 10px 16px; }
+  .sub > h2, .sub > .topo { background: #2463ae; margin: -12px -12px 12px; padding: 8px 12px; }
+  .cartao > h2, .sub > h2, .topo h2 { color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .topo h2 { margin: 0; }
   .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
   .largo, .cheio { grid-column: 1 / -1; }
   .grade h3 { grid-column: 1 / -1; margin-bottom: 0; }
-  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } }
-  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } h1 { font-size: 23px; } }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; color: #1b3358; }
   label .ast { color: #b3261e; }
-  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #bcc2cd; border-radius: 6px; font: inherit; background: #fff; }
-  input[type=checkbox] { width: auto; margin-right: 8px; }
-  input[type=file] { padding: 6px; font-size: 13px; }
-  .dica { font-size: 12px; color: #5d6779; margin-top: 2px; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #c3cede; border-radius: 3px; font: inherit; color: #1d2a40; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #2463ae; outline-offset: -1px; border-color: #2463ae; }
+  input[type=checkbox] { width: auto; margin-right: 8px; accent-color: #1b3358; }
+  input[type=file] { padding: 6px; font-size: 13px; background: #f3f6fb; }
+  .dica { font-size: 12px; color: #5d6b82; margin-top: 2px; }
   .erro { color: #b3261e; font-size: 12px; margin-top: 2px; }
   .invalido input, .invalido select, .invalido textarea { border-color: #b3261e; background: #fff6f5; }
   .oculto { display: none !important; }
   .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid #25406e; background: #fff; color: #25406e; cursor: pointer; }
-  button.principal { background: #25406e; color: #fff; width: 100%; padding: 13px; font-weight: 600; }
-  button.remover { border-color: #b3261e; color: #b3261e; padding: 4px 10px; font-size: 13px; }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 3px; border: 1px solid #1b3358; background: #fff; color: #1b3358; cursor: pointer; }
+  button.principal { background: #1b3358; color: #fff; width: 100%; padding: 13px; letter-spacing: .06em; text-transform: uppercase; font-size: 14px; }
+  button.remover { border-color: rgba(255, 255, 255, .6); background: transparent; color: #fff; padding: 3px 10px; font-size: 12px; font-weight: 400; }
   button:disabled { opacity: .55; cursor: default; }
-  #soma { font-weight: 600; margin: 10px 0; }
-  #soma.falta { color: #b3261e; }
-  #soma.fecha { color: #1d6b35; }
-  .aviso { font-size: 13px; color: #3a4660; }
+  #soma { font-weight: 700; margin: 12px 0; padding: 9px 12px; border-radius: 3px; }
+  #soma.falta { color: #b3261e; background: #fff6f5; }
+  #soma.fecha { color: #1b3358; background: #dfe9f7; }
+  .aviso { font-size: 13px; color: #3a4a66; }
   .fundo { position: fixed; inset: 0; background: rgba(20, 28, 45, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .janela { background: #fff; border-radius: 10px; padding: 20px; max-width: 380px; width: 100%; }
+  .janela { background: #fff; border-radius: 4px; border-top: 5px solid #1b3358; padding: 20px; max-width: 380px; width: 100%; }
   .botoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
-  .botoes button.principal { width: auto; padding: 9px 16px; }
+  .botoes button.principal { width: auto; padding: 9px 16px; text-transform: none; letter-spacing: 0; }
   #resumo { color: #b3261e; margin: 10px 0; font-size: 13px; }
   .linha-check { display: flex; align-items: flex-start; margin: 8px 0; }
-  .linha-check label { font-weight: 400; font-size: 14px; }
+  .linha-check label { font-weight: 400; font-size: 14px; color: #1d2a40; }
 </style>
 </head>
 <body>
-<main>
+<header class="faixa"><div class="faixa-dentro">
+  <div class="sobre">Ficha cadastral do aderente</div>
   <h1 id="titulo"></h1>
+</div></header>
+<main>
   <div class="aviso">Preencha os dados de quem vai assinar o Termo de Adesão. Campos com <b style="color:#b3261e">*</b> são obrigatórios.</div>
 
   <div id="formulario">
@@ -822,7 +834,7 @@ function enviarAnexos(resposta, fila) {
   proximo();
 }
 
-document.getElementById('titulo').textContent = CTX.empreendimento + ' - Dados do aderente - Unidade ' + CTX.unidade;
+document.getElementById('titulo').textContent = CTX.empreendimento + ' · Unidade ' + CTX.unidade;
 document.getElementById('novoAderente').addEventListener('click', criarAderente);
 document.getElementById('dividir').addEventListener('click', function () {
   var n = aderentes.length;
@@ -850,7 +862,7 @@ criarAderente();
   chamarApi({ acao: 'contexto', codigo: CTX.codigo }).then(function (r) {
     if (!r || !r.ok) { t.textContent = 'Link inválido ou incompleto. Peça o link da sua unidade à administração.'; return; }
     CTX.unidade = r.unidade; CTX.empreendimento = r.empreendimento; CTX.maxMb = r.maxMb;
-    t.textContent = r.empreendimento + ' - Dados do aderente - Unidade ' + r.unidade;
+    t.textContent = r.empreendimento + ' · Unidade ' + r.unidade;
     document.title = r.empreendimento + ' - Dados do aderente';
     f.classList.remove('oculto');
   }, function () { t.textContent = 'Não foi possível carregar o formulário. Verifique a internet e recarregue a página.'; });
